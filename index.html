@@ -1,27 +1,64 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>World Brief</title>
- <link rel="icon" href="logo.svg">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Brief: International News and Current Affairs</title>
+<meta name="description" content="Daily international news on world affairs, conflicts, politics, economy, technology and climate.">
+<link rel="icon" href="logo.svg">
 <style>
-:root{--bg:#f5f7f9;--ink:#13202e;--mute:#5b6b7b;--line:#cdd6de;--accent:#0b5cad}
+:root{--bg:#fff;--ink:#13202e;--mute:#5b6b7b;--line:#d5dde4;--accent:#0b5cad}
 @media(prefers-color-scheme:dark){:root{--bg:#101820;--ink:#e8eef4;--mute:#9aabbc;--line:#2c3b4a;--accent:#7bb8f5}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,sans-serif}
-header,main,footer{max-width:760px;margin:auto;padding:20px}
-header{border-bottom:4px solid var(--ink)}h1{font:700 clamp(2.4rem,9vw,4rem)/1 Georgia,serif;margin:0}
-article{padding:28px 0;border-bottom:1px solid var(--line)}h2{font:700 1.7rem/1.2 Georgia,serif;margin:12px 0 4px}
-img{width:100%;max-height:420px;object-fit:cover}small,footer{color:var(--mute)}a{color:var(--accent)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+.w{max-width:1080px;margin:auto;padding:0 18px}a{color:inherit;text-decoration:none}
+header{border-bottom:1px solid var(--line)}header img{width:260px;max-width:80%;margin:16px 0 6px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:3px solid var(--ink);z-index:1}
+nav div{display:flex;gap:22px;overflow-x:auto}nav a{padding:10px 0;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav a.on{color:var(--accent);border-color:var(--accent)}
+#posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:28px;padding-top:24px;padding-bottom:40px}
+article{border-bottom:1px solid var(--line);padding-bottom:14px}
+.pic{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--line)}
+h2{font:700 1.3rem/1.25 Georgia,serif;margin:8px 0}small{color:var(--mute);display:block}
+.cat{color:var(--accent);font-weight:700;margin-top:10px}
+article.lead,article.full{grid-column:1/-1}.lead h2,.full h2{font-size:clamp(1.7rem,5vw,2.6rem)}
+.lead .pic{aspect-ratio:21/9}.full{max-width:740px;width:100%;margin:auto}.src a,.src+a{color:var(--accent);margin-right:12px}
+footer{border-top:1px solid var(--line);padding:18px;color:var(--mute);text-align:center}
 </style></head><body>
-<header><h1><img src="logo.svg" alt="World Brief" style="width:min(100%,380px)"></h1><p>International current affairs, updated daily.</p></header>
-<main id="posts">Loading…</main>
+<header><div class="w"><a href="#"><img src="logo.svg" alt="World Brief"></a></div></header>
+<nav><div class="w" id="nav"></div></nav>
+<main class="w" id="posts">Loading…</main>
 <footer>Summaries are written by AI. Check the linked sources. Photos are illustrative.</footer>
 <script>
-const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p.append(e);return e};
-const link=(x,u,p)=>{const a=el('a',x,p);if(/^https?:/.test(u))a.href=u;return a};
-fetch('posts.json',{cache:'no-store'}).then(r=>r.json()).then(list=>{
- const m=document.getElementById('posts');m.textContent=list.length?'':'No posts yet. Run the daily workflow once.';
- for(const p of list){const a=el('article','',m);
-  if(p.image){const i=el('img','',a);i.src=p.image;i.alt='';el('small','Photo: ',a);link(p.credit,p.image_page,a.lastChild)}
-  el('h2',p.title,a);el('small',p.date,a);
-  for(const t of p.body.split('\n').filter(Boolean))el('p',t,a);
-  const s=el('p','Sources: ',a);p.sources.forEach((u,n)=>{link('Source '+(n+1),u,s);s.append(' ')});
- }
-}).catch(()=>document.getElementById('posts').textContent='Posts could not load. Refresh the page.');
+const CATS=['Home','World','Conflicts','Politics','Economy','Technology','Climate'],$=id=>document.getElementById(id);
+const el=(t,x,p,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;p.append(e);return e};
+const link=(x,u,p)=>{const a=el('a',x,p);if(/^(https?:|#)/.test(u))a.href=u;return a};
+const slug=p=>(p.date+'-'+p.title).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const cat=p=>p.category||(p.title.startsWith('Conflict')?'Conflicts':'World');
+const OUT={'bbc.com':['BBC News','BBCNews'],'bbc.co.uk':['BBC News','BBCNews'],'aljazeera.com':['Al Jazeera','aljazeeraenglish'],
+ 'un.org':['UN News','unitednations'],'reuters.com':['Reuters','Reuters'],'apnews.com':['AP News','AssociatedPress'],
+ 'dw.com':['DW News','dwnews'],'france24.com':['France 24','France24_en'],'theguardian.com':['The Guardian','guardiannews'],
+ 'cnn.com':['CNN','CNN'],'nytimes.com':['The New York Times','nytimes']};
+let list=[];
+function show(){
+ const h=location.hash.slice(1),one=list.find(p=>slug(p)===h),now=CATS.includes(h)?h:one?cat(one):'Home';
+ $('nav').textContent='';for(const c of CATS)link(c,'#'+c,$('nav')).className=c===now?'on':'';
+ const m=$('posts');m.textContent='';
+ const rows=one?[one]:list.filter(p=>now==='Home'||cat(p)===now);
+ document.title=one?one.title+' | World Brief':'World Brief: International News and Current Affairs';
+ if(!rows.length)m.textContent='No posts in this category yet.';
+ rows.forEach((p,n)=>{
+  const a=el('article','',m,one?'full':n?'':'lead');
+  if(p.image){const i=el('img','',link('','#'+slug(p),a),'pic');i.src=p.image;i.alt=p.title;i.loading='lazy'}
+  el('small',cat(p)+' · '+p.date,a,'cat');
+  link(p.title,'#'+slug(p),el('h2','',a));
+  const paras=p.body.split('\n').filter(Boolean);
+  if(!one){el('p',p.description||paras[0].slice(0,150)+'…',a);return}
+  paras.forEach(t=>el('p',t,a));
+  if(p.keywords)el('small','Keywords: '+[].concat(p.keywords).join(', '),a);
+  if(p.image){el('small','Photo: ',a);link(p.credit,p.image_page,a.lastChild)}
+  const s=el('p','Read and watch: ',a,'src');const seen=[];p.sources.forEach(u=>{let h;try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){return}
+   const k=Object.keys(OUT).find(d=>h===d||h.endsWith('.'+d)),o=OUT[k];link(o?o[0]:h,u,s);
+   if(o&&!seen.includes(k)){seen.push(k);link(o[0]+' on YouTube','https://www.youtube.com/@'+o[1],s)}});
+  for(const e of s.querySelectorAll('a')){e.target='_blank';e.rel='noopener'}
+ });
+ if(one)scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+fetch('posts.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{list=d;show()}).catch(()=>$('posts').textContent='Posts could not load. Refresh the page.');
 </script></body></html>

@@ -1,0 +1,67 @@
+import json, os, re, html, datetime, urllib.request, urllib.parse
+import xml.etree.ElementTree as ET
+
+KEY = os.environ["GEMINI_API_KEY"]
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+FEEDS = ["https://feeds.bbci.co.uk/news/world/rss.xml",
+         "https://www.aljazeera.com/xml/rss/all.xml",
+         "https://news.un.org/feed/subscribe/en/news/all/rss.xml"]
+UA = {"User-Agent": "WorldBriefBot/1.0 (personal news blog)"}
+
+def get(url, data=None, headers={}):
+    req = urllib.request.Request(url, data=data, headers={**UA, **headers})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        return r.read()
+
+def headlines():
+    items = []
+    for feed in FEEDS:
+        try:
+            for i in list(ET.fromstring(get(feed)).iter("item"))[:20]:
+                items.append({"title": i.findtext("title", ""), "url": i.findtext("link", ""),
+                              "summary": re.sub("<[^>]+>", "", i.findtext("description", ""))[:300]})
+        except Exception as e:
+            print("Feed failed:", feed, e)
+    return items
+
+def write_posts(items, old_titles):
+    prompt = ("You edit an international current affairs blog. From the news items, pick the 3 most important "
+        "distinct stories (prefer ones several outlets cover). Skip stories already published: "
+        f"{old_titles}. Write each in your own words, 120-200 words, neutral, using ONLY facts in the items. "
+        'Return a JSON array of {"title","body","sources":[item urls],"image_query":"1-2 word place or subject"}.\n'
+        + json.dumps(items))
+    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}
+    res = json.loads(get(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
+        json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": KEY}))
+    return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
+
+def picture(query):
+    q = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search",
+        "gsrsearch": query + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 1,
+        "prop": "imageinfo", "iiprop": "url|extmetadata", "iiurlwidth": 1200})
+    try:
+        page = next(iter(json.loads(get("https://commons.wikimedia.org/w/api.php?" + q))["query"]["pages"].values()))
+        info = page["imageinfo"][0]
+        meta = info["extmetadata"]
+        author = html.unescape(re.sub("<[^>]+>", "", meta.get("Artist", {}).get("value", "Wikimedia Commons")))[:80]
+        return {"image": info["thumburl"], "image_page": info["descriptionurl"],
+                "credit": f'{author}, {meta.get("LicenseShortName", {}).get("value", "see file page")}'}
+    except Exception as e:
+        print("No picture:", query, e)
+        return {}
+
+old = json.load(open("posts.json", encoding="utf-8"))
+items = headlines()
+if not items:
+    raise SystemExit("No news fetched")
+known = {i["url"] for i in items}
+new = []
+for p in write_posts(items, [x["title"] for x in old[:15]]):
+    p["sources"] = [u for u in p["sources"] if u in known]
+    if not p["sources"]:
+        continue
+    p.update(picture(p.pop("image_query", "world map")))
+    p["date"] = datetime.date.today().isoformat()
+    new.append(p)
+json.dump((new + old)[:90], open("posts.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("Added", len(new), "posts")

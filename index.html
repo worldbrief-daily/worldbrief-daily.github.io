@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>World Brief</title>
+<style>
+:root{--bg:#f5f7f9;--ink:#13202e;--mute:#5b6b7b;--line:#cdd6de;--accent:#0b5cad}
+@media(prefers-color-scheme:dark){:root{--bg:#101820;--ink:#e8eef4;--mute:#9aabbc;--line:#2c3b4a;--accent:#7bb8f5}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,sans-serif}
+header,main,footer{max-width:760px;margin:auto;padding:20px}
+header{border-bottom:4px solid var(--ink)}h1{font:700 clamp(2.4rem,9vw,4rem)/1 Georgia,serif;margin:0}
+article{padding:28px 0;border-bottom:1px solid var(--line)}h2{font:700 1.7rem/1.2 Georgia,serif;margin:12px 0 4px}
+img{width:100%;max-height:420px;object-fit:cover}small,footer{color:var(--mute)}a{color:var(--accent)}
+</style></head><body>
+<header><h1>World Brief</h1><p>International current affairs, updated daily.</p></header>
+<main id="posts">Loading…</main>
+<footer>Summaries are written by AI. Check the linked sources. Photos are illustrative.</footer>
+<script>
+const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;p.append(e);return e};
+const link=(x,u,p)=>{const a=el('a',x,p);if(/^https?:/.test(u))a.href=u;return a};
+fetch('posts.json',{cache:'no-store'}).then(r=>r.json()).then(list=>{
+ const m=document.getElementById('posts');m.textContent=list.length?'':'No posts yet. Run the daily workflow once.';
+ for(const p of list){const a=el('article','',m);
+  if(p.image){const i=el('img','',a);i.src=p.image;i.alt='';el('small','Photo: ',a);link(p.credit,p.image_page,a.lastChild)}
+  el('h2',p.title,a);el('small',p.date,a);
+  for(const t of p.body.split('\n').filter(Boolean))el('p',t,a);
+  const s=el('p','Sources: ',a);p.sources.forEach((u,n)=>{link('Source '+(n+1),u,s);s.append(' ')});
+ }
+}).catch(()=>document.getElementById('posts').textContent='Posts could not load. Refresh the page.');
+</script></body></html>

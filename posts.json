@@ -1,1 +1,36 @@
-[]
+[
+ {
+  "title": "Gadi Eisenkot Assumes Office as Israel's New Prime Minister",
+  "body": "Gadi Eisenkot has officially taken office as Israel's new prime minister, replacing Benjamin Netanyahu after leading the most diverse coalition in the country's history. The former military chief chaired his first cabinet meeting, during which he vowed to fundamentally change the course of the nation and serve all Israelis. The transition of power has drawn considerable attention from the international community, including congratulations from US President Donald Trump, as global leaders react to the shift following years of international isolation under Netanyahu's lengthy tenure. Analysts and commentators are actively assessing how the new administration might alter domestic trajectories and international relationships, particularly regarding ties with Washington and the future outlook for Palestinians under the newly formed government.",
+  "sources": [
+   "https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o?at_medium=RSS&at_campaign=rss",
+   "https://www.bbc.co.uk/news/articles/cw1mdyp0z55po?at_medium=RSS&at_campaign=rss"
+  ],
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Knesset_front_side_-_2022.jpg/1280px-Knesset_front_side_-_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Knesset_front_side_-_2022.jpg",
+  "credit": "Clema12, CC BY-SA 4.0",
+  "date": "2026-12-11"
+ },
+ {
+  "title": "Nvidia Announces Sales Model Overhaul Following US Congressional Scrutiny Over China Chip Smuggling",
+  "body": "Nvidia CEO Jensen Huang has announced that the company will overhaul its chip sales model amid escalating concerns regarding national security and the illicit transfer of hardware. The announcement follows a nearly three-hour, closed-door classified hearing where US lawmakers strongly criticized Huang. Days prior to the Capitol Hill appearance, Huang publicly admitted that the firm's advanced artificial intelligence chips had been smuggled into China. In response to the backlash and growing pressure from Washington, Nvidia is introducing new safeguards aimed at preventing unauthorized chip transfers into the Chinese market, though lawmakers' initial reactions to the proposed measures have remained cool.",
+  "sources": [
+   "https://www.bbc.co.uk/news/articles/cmglr31p7w87o?at_medium=RSS&at_campaign=rss"
+  ],
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/US_Semiconductor_Economy.webp/1280px-US_Semiconductor_Economy.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_page": "https://commons.wikimedia.org/wiki/File:US_Semiconductor_Economy.webp",
+  "credit": "Wikideas1, CC0",
+  "date": "2026-12-11"
+ },
+ {
+  "title": "India-Canada Relations Warm as Prime Minister Carney Prioritizes Trade",
+  "body": "Indian Prime Minister Narendra Modi's visit to Canada marks a sharp and sudden break from the deep diplomatic tensions that characterized the era of former Prime Minister Justin Trudeau. Canadian Prime Minister Carney has moved quickly to repair bilateral relations by prioritizing economic cooperation and trade over previous friction surrounding New Delhi's alleged transnational crimes. The diplomatic thaw signals a strategic realignment between the two nations, opening new channels for dialogue and economic partnership after a prolonged period of strained relations that had impacted broader international dynamics.",
+  "sources": [
+   "https://www.bbc.co.uk/news/articles/cmqj51yddq10o?at_medium=RSS&at_campaign=rss"
+  ],
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Centre_Block_-_Parliament_Hill.jpg/1280px-Centre_Block_-_Parliament_Hill.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "image_page": "https://commons.wikimedia.org/wiki/File:Centre_Block_-_Parliament_Hill.jpg",
+  "credit": "Saffron Blaze, CC BY-SA 3.0",
+  "date": "2026-12-11"
+ }
+]
